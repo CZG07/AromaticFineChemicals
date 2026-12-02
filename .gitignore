@@ -5,3 +5,4 @@ data/
 *.xlsx
 scripts/
 requirements.txt
+.vscode/
