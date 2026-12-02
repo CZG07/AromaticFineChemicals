@@ -311,8 +311,6 @@
       <div class="container nav-inner">
         <a href="index.html" class="brand" aria-label="${esc(SITE_CONFIG.companyName)} Home">
           <img src="assets/images/logo.png" alt="${esc(SITE_CONFIG.companyName)} Logo">
-            <span class="brand-tag">${esc(SITE_CONFIG.tagline)}</span>
-          </span>
         </a>
         <button type="button" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
         <ul class="nav-links">
