@@ -124,7 +124,7 @@
 
     chatOptions.addEventListener("click", (e) => {
       const q = e.target.dataset.faq;
-      if (!q) return;
+      if (!q) return
       chatMessages.innerHTML += `<div class="chat-msg user">${q}</div><div class="chat-msg bot">${FAQ[q]}</div>`;
       chatMessages.scrollTop = chatMessages.scrollHeight;
     });
@@ -137,9 +137,9 @@
     shortName: "AFC",
     tagline: "RELIABLE SOLUTIONS FOR INNOVATION",
     whatsappNumber: "60123456789", // country code + number, no '+' or spaces
-    email: "sales@aromaticfc.com",
-    phone: "+60 0-000 0000",
-    address: "Address placeholder",
+    email: "csaromatic@aromaticfc.com",
+    phone: "+6012-902-2632",
+    address: "12, Jalan Eco Perindustrian 1/5C, Eco Perindustrian 5, 42300 Bandar Puncak Alam, Selangor, Malaysia",
     hours: "Mon - Fri, 9:00 AM - 6:00 PM"
   };
 
