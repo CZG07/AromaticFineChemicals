@@ -140,7 +140,7 @@
     email: "sales@aromaticfc.com",
     phone: "+60 0-000 0000",
     address: "Address placeholder",
-    hours: "Mon - Fri, 9:00 AM â€“ 6:00 PM"
+    hours: "Mon - Fri, 9:00 AM - 6:00 PM"
   };
 
   const PC_INDUSTRY = "Personal Care & Beauty";
