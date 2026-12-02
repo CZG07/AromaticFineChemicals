@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingredients Catalogue | Aromatic Fine Chemicals</title>
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="products">
+  <header id="site-header" class="navbar"></header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div id="cat-crumb" class="breadcrumb">INGREDIENTS</div>
+        <h1 id="cat-title">Ingredients Catalogue</h1>
+        <p id="cat-desc">Explore specialty ingredients for your formulations.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="toolbar">
+          <div id="cat-count" class="result-count"></div>
+          <div class="filter-controls">
+            <div id="app-filters" class="filter-controls"></div>
+            <input type="search" id="product-search" class="search-input" placeholder="Search name, INCI, or function...">
+          </div>
+        </div>
+        <div id="product-grid" class="grid-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

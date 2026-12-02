@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Information | Aromatic Fine Chemicals</title>
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="contact">
+  <header id="site-header" class="navbar"></header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb">REQUEST INFORMATION</div>
+        <h1>Request Information</h1>
+        <p>Enquire about product specifications, samples, technical documentation, or supply.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-2">
+        <div class="card">
+          <div class="card-body">
+            <h2 class="card-title">Enquiry Form</h2>
+            <form id="inquiry-form">
+              <div class="form-group">
+                <label for="inquiry-name">Your Name *</label>
+                <input type="text" id="inquiry-name" required placeholder="Full name">
+              </div>
+              <div class="form-group">
+                <label for="inquiry-company">Company</label>
+                <input type="text" id="inquiry-company" placeholder="Company name">
+              </div>
+              <div class="form-group">
+                <label for="inquiry-email">Work Email *</label>
+                <input type="email" id="inquiry-email" required placeholder="name@company.com">
+              </div>
+              <div class="form-group">
+                <label for="inquiry-product">Product / Topic</label>
+                <input type="text" id="inquiry-product" placeholder="e.g. Liceryl-12">
+              </div>
+              <div class="form-group">
+                <label for="inquiry-message">Message *</label>
+                <textarea id="inquiry-message" rows="4" required placeholder="Tell us about your formulation requirements, sample needs, or target volume..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Request</button>
+              <div id="inquiry-status" class="notice" hidden></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h2 class="card-title">Direct Contact</h2>
+            <p class="card-desc"><strong>Email:</strong> <span id="contact-email"></span></p>
+            <p class="card-desc"><strong>Phone:</strong> <span id="contact-phone"></span></p>
+            <p class="card-desc"><strong>Address:</strong> <span id="contact-address"></span></p>
+            <p class="card-desc"><strong>Business Hours:</strong> <span id="contact-hours"></span></p>
+            <div class="card-actions">
+              <a id="contact-wa" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width: 100%;">Contact via WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
