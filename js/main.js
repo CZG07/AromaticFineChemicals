@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
   // 1. Mobile Navigation Toggle
   const menuBtn = document.querySelector(".menu-toggle");
   const navLinks = document.querySelector(".nav-links");
@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
     email: "sales@aromaticfc.com",
     phone: "+60 0-000 0000",
     address: "Address placeholder",
-    hours: "Mon – Fri, 9:00 AM – 6:00 PM"
+    hours: "Mon â€“ Fri, 9:00 AM â€“ 6:00 PM"
   };
 
   const PC_INDUSTRY = "Personal Care & Beauty";
@@ -311,8 +311,6 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="container nav-inner">
         <a href="index.html" class="brand" aria-label="${esc(SITE_CONFIG.companyName)} Home">
           <img src="assets/images/logo.png" alt="${esc(SITE_CONFIG.companyName)} Logo">
-          <span class="brand-text">
-            <span class="brand-name">${esc(SITE_CONFIG.shortName)}</span>
             <span class="brand-tag">${esc(SITE_CONFIG.tagline)}</span>
           </span>
         </a>
@@ -523,16 +521,16 @@ document.addEventListener("DOMContentLoaded", () => {
         ...(p.oth || [])
       ].filter(Boolean);
 
-      const fnLabel = p.cat2 ? `${p.cat} · ${p.cat2}` : p.cat;
+      const fnLabel = p.cat2 ? `${p.cat} Â· ${p.cat2}` : p.cat;
 
       return `
         <article class="card">
           <div class="card-body">
             <h2 class="card-title">${esc(p.name)}</h2>
-            <p class="card-inci"><strong>INCI:</strong> ${esc(p.inci || "—")}</p>
-            <p class="card-fn">Function: ${esc(fnLabel || "—")}</p>
+            <p class="card-inci"><strong>INCI:</strong> ${esc(p.inci || "â€”")}</p>
+            <p class="card-fn">Function: ${esc(fnLabel || "â€”")}</p>
             ${p.desc ? `<p class="card-desc">${esc(p.desc)}</p>` : ""}
-            ${tags.length ? `<p class="card-tags"><strong>Applications:</strong> ${esc(tags.join("  ·  "))}</p>` : ""}
+            ${tags.length ? `<p class="card-tags"><strong>Applications:</strong> ${esc(tags.join("  Â·  "))}</p>` : ""}
             <div class="card-actions">
               <a class="btn btn-primary" href="${urlForEnquire(p.name)}">Enquire</a>
             </div>
@@ -609,7 +607,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   (s) => `
                     <div class="partner-sub">
                       <div class="partner-sub-title">${esc(s.sub)}</div>
-                      <div class="partner-products">${esc(s.names.join("  ·  "))}</div>
+                      <div class="partner-products">${esc(s.names.join("  Â·  "))}</div>
                     </div>`
                 )
                 .join("")}
