@@ -110,7 +110,7 @@
 
   const FAQ = {
     "Request COA / MSDS": "We provide COA, TDS, and MSDS for all listed chemicals. Click the green WhatsApp button or use our Contact Us page with the product name.",
-    "MOQ & Bulk Orders": "Minimum order quantities vary by product (typically 25kg jerrycans or 200L drums). Contact our sales team for bulk pricing.",
+    "MOQ & Bulk Orders": "Minimum order quantitie vary by product (typically 25kg jerrycans or 200L drums). Contact our sales team for bulk pricing.",
     "Product Categories": "We supply Solvents, Aroma Chemicals, and Specialty Chemicals. Visit our Products page to browse the full showcase.",
     "Talk to Sales": "You can reach our sales team directly on WhatsApp or via email on the Contact Us page."
   };
