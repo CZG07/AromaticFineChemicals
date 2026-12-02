@@ -2,7 +2,6 @@
   --primary: #186fb7;       /* Aromatic Fine Chemicals corporate blue */
   --primary-dark: #12558d;
   --accent: #0ea5e9;
-  --whatsapp: #25d366;
   --bg: #f4f8fc;
   --surface: #ffffff;
   --text: #0f172a;
@@ -56,8 +55,7 @@ a { text-decoration: none; color: inherit; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-outline { border: 1.5px solid var(--primary); color: var(--primary); background: #fff; }
 .btn-outline:hover { background: var(--primary); color: #fff; }
-.btn-whatsapp { background: var(--whatsapp); color: #fff; }
-.btn-whatsapp:hover { filter: brightness(0.92); }
+
 
 /* Hero (Matches current light corporate theme) */
 .hero {
@@ -264,7 +262,7 @@ a { text-decoration: none; color: inherit; }
   color: #fff;
 }
 
-/* Keeps any WhatsApp/contact icon inside the Direct Contact column small */
+/* Keeps any contact icon inside the Direct Contact column small */
 .footer img {
   width: 22px;
   height: 22px;
@@ -362,7 +360,6 @@ body {
   --primary-dark: #122845;
   --cta: #0F7C8A;
   --cta-dark: #0B616C;
-  --whatsapp: #25d366;
   --bg: #F6F8FB;
   --surface: #FFFFFF;
   --text: #1B2635;
@@ -585,8 +582,7 @@ button { font: inherit; cursor: pointer; }
 .btn-primary:hover { background: var(--cta-dark); }
 .btn-outline { border-color: var(--primary); color: var(--primary); background: #fff; }
 .btn-outline:hover { background: var(--primary); color: #fff; }
-.btn-whatsapp { background: var(--whatsapp); color: #fff; }
-.btn-whatsapp:hover { filter: brightness(0.92); }
+
 
 /* Hero & Page Banner */
 .hero {

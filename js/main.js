@@ -1,18 +1,10 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   // 1. Mobile Navigation Toggle
   const menuBtn = document.querySelector(".menu-toggle");
   const navLinks = document.querySelector(".nav-links");
   if (menuBtn && navLinks) {
     menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
   }
-
-  // 2. Helper for WhatsApp URL
-  const getWaUrl = (text) =>
-    `https://wa.me/${typeof WHATSAPP_NUMBER !== "undefined" ? WHATSAPP_NUMBER : "60123456789"}?text=${encodeURIComponent(text)}`;
-
-  document.querySelectorAll("[data-wa-default]").forEach((el) => {
-    el.href = getWaUrl("Hello Aromatic Fine Chemicals, I would like to make a business inquiry.");
-  });
 
   // 3. Render Featured Products (Home) or Full Catalog (Products page)
   const featuredGrid = document.getElementById("featured-products");
@@ -27,7 +19,7 @@
         <p>${p.summary}</p>
         <div class="card-actions">
           <button class="btn btn-outline" data-view-id="${p.id}">Details</button>
-          <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${getWaUrl(`Hello Aromatic Fine Chemicals, I would like to inquire about ${p.name} (CAS: ${p.cas}).`)}">WhatsApp</a>
+          <a class="btn btn-primary" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(`Product Inquiry: ${p.name}`)}">Email Us</a>
         </div>
       </div>
     </article>
@@ -89,7 +81,7 @@
             <li><strong>xxxxx:</strong> ${p.packaging}</li>
           </ul>
           <div class="card-actions">
-            <a class="btn btn-whatsapp" target="_blank" rel="noopener" href="${getWaUrl(`Hello, I would like a quote/MSDS for ${p.name} (CAS: ${p.cas}).`)}">Inquire via WhatsApp</a>
+            <a class="btn btn-outline" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(`Quote / MSDS Request: ${p.name}`)}">Inquire via Email</a>
             <a class="btn btn-primary" href="contact.html">Contact Us Form</a>
           </div>
         `;
@@ -109,10 +101,10 @@
   const chatOptions = document.getElementById("chat-options");
 
   const FAQ = {
-    "Request COA / MSDS": "We provide COA, TDS, and MSDS for all listed chemicals. Click the green WhatsApp button or use our Contact Us page with the product name.",
+    "Request COA / MSDS": "We provide COA, TDS, and MSDS for all listed chemicals. Email us directly at csaromatic@aromaticfc.com or use our Contact Us page with the product name.",
     "MOQ & Bulk Orders": "Minimum order quantities vary by product (typically 25kg jerrycans or 200L drums). Contact our sales team for bulk pricing.",
     "Product Categories": "We supply Solvents, Aroma Chemicals, and Specialty Chemicals. Visit our Products page to browse the full showcase.",
-    "Talk to Sales": "You can reach our sales team directly on WhatsApp or via email on the Contact Us page."
+    "Talk to Sales": "You can reach our sales team directly by phone (+6012-902-2632) or via email (csaromatic@aromaticfc.com) on the Contact Us page."
   };
 
   if (chatToggle && chatBox) {
@@ -136,7 +128,6 @@
     companyName: "Aromatic Fine Chemicals",
     shortName: "AFC",
     tagline: "RELIABLE SOLUTIONS FOR INNOVATION",
-    whatsappNumber: "60123456789", // country code + number, no '+' or spaces
     email: "csaromatic@aromaticfc.com",
     phone: "+6012-902-2632",
     address: "12, Jalan Eco Perindustrian 1/5C, Eco Perindustrian 5, 42300 Bandar Puncak Alam, Selangor, Malaysia",
@@ -176,9 +167,6 @@
     if (!fn) return true;
     return [item.cat, item.cat2].some((c) => c && (c === fn || tileOf(c) === fn));
   };
-
-  const getWaUrl = (text) =>
-    `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
 
   const urlForFn = (fn) => `products.html?fn=${encodeURIComponent(fn)}`;
   const urlForInd = (ind) =>
