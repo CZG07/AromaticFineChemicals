@@ -124,7 +124,7 @@
 
     chatOptions.addEventListener("click", (e) => {
       const q = e.target.dataset.faq;
-      if (!q) return
+      if (!q) return;
       chatMessages.innerHTML += `<div class="chat-msg user">${q}</div><div class="chat-msg bot">${FAQ[q]}</div>`;
       chatMessages.scrollTop = chatMessages.scrollHeight;
     });
