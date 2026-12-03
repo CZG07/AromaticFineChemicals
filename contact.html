@@ -11,57 +11,68 @@
   <header id="site-header" class="navbar"></header>
 
   <main>
-    <section class="page-header">
+    <section class="page-hero">
       <div class="container">
-        <div class="breadcrumb">REQUEST INFORMATION</div>
-        <h1>Request Information</h1>
-        <p>Enquire about product specifications, samples, technical documentation, or supply.</p>
+        <div class="gold-label">REQUEST INFORMATION</div>
+        <h1>Request <span class="hl-yellow">Information</span></h1>
+        <p>Enquire directly by email or phone call regarding product specifications, samples, technical documentation, or supply.</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section-block">
       <div class="container grid-2">
-        <div class="card">
-          <div class="card-body">
-            <h2 class="card-title">Enquiry Form</h2>
-            <form id="inquiry-form">
-              <div class="form-group">
-                <label for="inquiry-name">Your Name *</label>
-                <input type="text" id="inquiry-name" required placeholder="Full name">
-              </div>
-              <div class="form-group">
-                <label for="inquiry-company">Company</label>
-                <input type="text" id="inquiry-company" placeholder="Company name">
-              </div>
-              <div class="form-group">
-                <label for="inquiry-email">Work Email *</label>
-                <input type="email" id="inquiry-email" required placeholder="name@company.com">
-              </div>
-              <div class="form-group">
-                <label for="inquiry-product">Product / Topic</label>
-                <input type="text" id="inquiry-product" placeholder="e.g. Liceryl-12">
-              </div>
-              <div class="form-group">
-                <label for="inquiry-message">Message *</label>
-                <textarea id="inquiry-message" rows="4" required placeholder="Tell us about your formulation requirements, sample needs, or target volume..."></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary">Send Request</button>
-              <div id="inquiry-status" class="notice" hidden></div>
-            </form>
-          </div>
+        <div class="surface-card">
+          <h2>Send an Enquiry</h2>
+          <form id="inquiry-form">
+            <div class="form-group">
+              <label for="inquiry-name">Your Name *</label>
+              <input type="text" id="inquiry-name" required placeholder="Full name">
+            </div>
+            <div class="form-group">
+              <label for="inquiry-company">Company</label>
+              <input type="text" id="inquiry-company" placeholder="Company name">
+            </div>
+            <div class="form-group">
+              <label for="inquiry-email">Work Email *</label>
+              <input type="email" id="inquiry-email" required placeholder="name@company.com">
+            </div>
+            <div class="form-group">
+              <label for="inquiry-product">Product / Topic</label>
+              <input type="text" id="inquiry-product" placeholder="e.g. Liceryl-12">
+            </div>
+            <div class="form-group">
+              <label for="inquiry-message">Message *</label>
+              <textarea id="inquiry-message" rows="4" required placeholder="Tell us about your formulation requirements, sample needs, or target volume..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-charcoal">Compose Email Enquiry &rarr;</button>
+            <div id="inquiry-status" class="notice" hidden></div>
+          </form>
         </div>
 
-        <div class="card">
-          <div class="card-body">
-            <h2 class="card-title">Direct Contact</h2>
-            <p class="card-desc"><strong>Email:</strong> <span id="contact-email"></span></p>
-            <p class="card-desc"><strong>Phone:</strong> <span id="contact-phone"></span></p>
-            <p class="card-desc"><strong>Address:</strong> <span id="contact-address"></span></p>
-            <p class="card-desc"><strong>Business Hours:</strong> <span id="contact-hours"></span></p>
-            <div class="card-actions">
-              <a id="contact-email-btn" class="btn btn-primary" style="flex: 1;">Send Email</a>
-              <a id="contact-call-btn" class="btn btn-outline" style="flex: 1;">Call Us</a>
+        <div class="surface-card">
+          <h2>Direct Contact</h2>
+          <p>Reach our team directly by email or telephone during business hours.</p>
+          <div class="contact-detail-list">
+            <div class="contact-detail-item">
+              <strong>Email</strong>
+              <span id="contact-email"></span>
             </div>
+            <div class="contact-detail-item">
+              <strong>Phone</strong>
+              <span id="contact-phone"></span>
+            </div>
+            <div class="contact-detail-item">
+              <strong>Address</strong>
+              <span id="contact-address"></span>
+            </div>
+            <div class="contact-detail-item">
+              <strong>Business Hours</strong>
+              <span id="contact-hours"></span>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <a id="contact-email-btn" class="btn btn-charcoal" style="flex: 1;">Send Email &rarr;</a>
+            <a id="contact-call-btn" class="btn btn-white" style="flex: 1;">Call Us</a>
           </div>
         </div>
       </div>

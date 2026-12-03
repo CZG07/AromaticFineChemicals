@@ -1,129 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Mobile Navigation Toggle
-  const menuBtn = document.querySelector(".menu-toggle");
-  const navLinks = document.querySelector(".nav-links");
-  if (menuBtn && navLinks) {
-    menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
-  }
-
-  // 3. Render Featured Products (Home) or Full Catalog (Products page)
-  const featuredGrid = document.getElementById("featured-products");
-  const catalogGrid = document.getElementById("product-grid");
-
-  const createCard = (p) => `
-    <article class="card">
-      <img src="${p.image}" alt="${p.name}" class="card-img">
-      <div class="card-body">
-        <span class="badge">${p.category}</span>
-        <h3>${p.name}</h3>
-        <p>${p.summary}</p>
-        <div class="card-actions">
-          <button class="btn btn-outline" data-view-id="${p.id}">Details</button>
-          <a class="btn btn-primary" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(`Product Inquiry: ${p.name}`)}">Email Us</a>
-        </div>
-      </div>
-    </article>
-  `;
-
-  if (featuredGrid && typeof PRODUCTS !== "undefined") {
-    featuredGrid.innerHTML = PRODUCTS.slice(0, 3).map(createCard).join("");
-  }
-
-  if (catalogGrid && typeof PRODUCTS !== "undefined") {
-    const filterContainer = document.getElementById("category-filters");
-    const searchInput = document.getElementById("product-search");
-    let activeCategory = "All";
-
-    const categories = ["All", ...new Set(PRODUCTS.map((p) => p.category))];
-    filterContainer.innerHTML = categories
-      .map((c) => `<button class="filter-btn ${c === "All" ? "active" : ""}" data-cat="${c}">${c}</button>`)
-      .join("");
-
-    const renderCatalog = () => {
-      const q = (searchInput.value || "").toLowerCase();
-      const filtered = PRODUCTS.filter((p) => {
-        const matchCat = activeCategory === "All" || p.category === activeCategory;
-        const matchText = p.name.toLowerCase().includes(q) || p.cas.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q);
-        return matchCat && matchText;
-      });
-      catalogGrid.innerHTML = filtered.length
-        ? filtered.map(createCard).join("")
-        : `<p style="color:var(--muted);">No products matched your search.</p>`;
-    };
-
-    filterContainer.addEventListener("click", (e) => {
-      if (!e.target.dataset.cat) return;
-      activeCategory = e.target.dataset.cat;
-      filterContainer.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      e.target.classList.add("active");
-      renderCatalog();
-    });
-
-    searchInput.addEventListener("input", renderCatalog);
-    renderCatalog();
-  }
-
-  // 4. Product Detail Modal
-  const modal = document.getElementById("product-modal");
-  if (modal && typeof PRODUCTS !== "undefined") {
-    document.body.addEventListener("click", (e) => {
-      const id = e.target.dataset.viewId;
-      if (id) {
-        const p = PRODUCTS.find((item) => item.id === id);
-        if (!p) return;
-        document.getElementById("modal-body").innerHTML = `
-          <span class="badge">${p.category}</span>
-          <h2 style="color:var(--primary);margin-bottom:0.5rem;">${p.name}</h2>
-          <p style="margin-bottom:1rem;color:var(--muted);">${p.details}</p>
-          <ul style="margin:0 0 1.5rem 1.25rem;color:var(--text);">
-            <li><strong>xxxxx:</strong> ${p.cas}</li>
-            <li><strong>xxxxx:</strong> ${p.purity}</li>
-            <li><strong>xxxxx:</strong> ${p.packaging}</li>
-          </ul>
-          <div class="card-actions">
-            <a class="btn btn-outline" href="mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(`Quote / MSDS Request: ${p.name}`)}">Inquire via Email</a>
-            <a class="btn btn-primary" href="contact.html">Contact Us Form</a>
-          </div>
-        `;
-        modal.classList.add("open");
-      }
-      if (e.target.classList.contains("modal-close") || e.target === modal) {
-        modal.classList.remove("open");
-      }
-    });
-  }
-
-  // 5. Simple Pure-JS FAQ Assistant (No API Key Required)
-  const chatToggle = document.getElementById("chat-toggle");
-  const chatBox = document.getElementById("chat-box");
-  const chatClose = document.getElementById("chat-close");
-  const chatMessages = document.getElementById("chat-messages");
-  const chatOptions = document.getElementById("chat-options");
-
-  const FAQ = {
-    "Request COA / MSDS": "We provide COA, TDS, and MSDS for all listed chemicals. Email us directly at csaromatic@aromaticfc.com or use our Contact Us page with the product name.",
-    "MOQ & Bulk Orders": "Minimum order quantities vary by product (typically 25kg jerrycans or 200L drums). Contact our sales team for bulk pricing.",
-    "Product Categories": "We supply Solvents, Aroma Chemicals, and Specialty Chemicals. Visit our Products page to browse the full showcase.",
-    "Talk to Sales": "You can reach our sales team directly by phone (+6012-902-2632) or via email (csaromatic@aromaticfc.com) on the Contact Us page."
-  };
-
-  if (chatToggle && chatBox) {
-    chatToggle.addEventListener("click", () => chatBox.classList.toggle("open"));
-    chatClose.addEventListener("click", () => chatBox.classList.remove("open"));
-    chatOptions.innerHTML = Object.keys(FAQ)
-      .map((q) => `<button class="chat-chip" data-faq="${q}">${q}</button>`)
-      .join("");
-
-    chatOptions.addEventListener("click", (e) => {
-      const q = e.target.dataset.faq;
-      if (!q) return;
-      chatMessages.innerHTML += `<div class="chat-msg user">${q}</div><div class="chat-msg bot">${FAQ[q]}</div>`;
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    });
-  }
-});
-(() => {
-  // Update these once with real AFC contact details (never overwritten by Excel sync)
   const SITE_CONFIG = {
     companyName: "Aromatic Fine Chemicals",
     shortName: "AFC",
@@ -155,12 +30,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  const slug = (s) =>
-    String(s ?? "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-
   const tileOf = (cat) => (cat && tileMap[cat] ? tileMap[cat] : cat);
 
   const matchesFn = (item, fn) => {
@@ -178,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const urlForEnquire = (productName) =>
     `contact.html?product=${encodeURIComponent(productName)}`;
 
-  // Visibility rules: only include categories, groups, industries, tiles, and partners with >= 1 approved product
+  // Build visible menus & tiles strictly from approved items
   const activeCats = new Set();
   items.forEach((p) => {
     if (p.cat) activeCats.add(p.cat);
@@ -201,35 +70,55 @@ document.addEventListener("DOMContentLoaded", () => {
     )
   );
 
-  // Featured partners (branding only)
+  // Featured partners (branding only; never shown on product cards or URLs)
   const partnerMap = {};
   items.forEach((p) => {
     if (p.par && p.par.toLowerCase() !== "none") {
-      partnerMap[p.par] = partnerMap[p.par] || {};
-      const sub = p.sub || "Products";
-      partnerMap[p.par][sub] = partnerMap[p.par][sub] || [];
-      partnerMap[p.par][sub].push(p.name);
+      partnerMap[p.par] = partnerMap[p.par] || { subs: new Set(), cats: new Set() };
+      if (p.sub) partnerMap[p.par].subs.add(p.sub);
+      if (p.cat) partnerMap[p.par].cats.add(p.cat);
     }
   });
 
-  const visiblePartners = Object.keys(partnerMap).map((partnerName) => ({
-    name: partnerName,
-    slug: slug(partnerName),
-    subs: Object.keys(partnerMap[partnerName]).map((sub) => ({
-      sub,
-      names: partnerMap[partnerName][sub]
-    }))
+  const visiblePartners = Object.keys(partnerMap).map((name) => ({
+    name,
+    initial: name.trim().charAt(0).toUpperCase(),
+    subs: Array.from(partnerMap[name].subs),
+    cats: Array.from(partnerMap[name].cats)
   }));
+
+  // Helper: highlight the final word/phrase of a heading in yellow
+  function highlightLastPhrase(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return "";
+    if (clean.includes("&")) {
+      const idx = clean.indexOf("&");
+      return `${esc(clean.slice(0, idx).trim())} <span class="hl-yellow">${esc(clean.slice(idx).trim())}</span>`;
+    }
+    const parts = clean.split(/\s+/);
+    if (parts.length === 1) {
+      return `<span class="hl-yellow">${esc(parts[0])}</span>`;
+    }
+    const last = parts.pop();
+    return `${esc(parts.join(" "))} <span class="hl-yellow">${esc(last)}</span>`;
+  }
 
   // 1. Shared Header & Footer
   function renderHeader(page) {
     const header = document.getElementById("site-header");
     if (!header) return;
 
+    const params = new URLSearchParams(window.location.search);
+    const hasIndParam = Boolean(params.get("ind"));
+    const hasFnParam = Boolean(params.get("fn"));
+
+    const indActive = page === "personal-care" || (page === "products" && hasIndParam);
+    const ingActive = page === "products" && !hasIndParam && (hasFnParam || true);
+
     const indMenu = visibleIndustries.length
       ? `
-        <li class="nav-item has-dropdown">
-          <button type="button" class="nav-trigger" aria-expanded="false">INDUSTRIES &#9662;</button>
+        <li class="nav-item">
+          <button type="button" class="nav-pill ${indActive ? "active" : ""}" data-nav-trigger aria-expanded="false">INDUSTRIES</button>
           <div class="dropdown-panel">
             <ul class="dropdown-list">
               ${visibleIndustries
@@ -250,8 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const ingMenu = visibleGroups.length
       ? `
-        <li class="nav-item has-dropdown">
-          <button type="button" class="nav-trigger" aria-expanded="false">INGREDIENTS &#9662;</button>
+        <li class="nav-item has-mega">
+          <button type="button" class="nav-pill ${!indActive && ingActive ? "active" : ""}" data-nav-trigger aria-expanded="false">INGREDIENTS</button>
           <div class="dropdown-panel mega">
             <div class="mega-grid">
               ${visibleGroups
@@ -276,60 +165,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const parMenu = visiblePartners.length
       ? `
-        <li class="nav-item has-dropdown">
-          <button type="button" class="nav-trigger" aria-expanded="false">FEATURED PARTNERS &#9662;</button>
-          <div class="dropdown-panel">
-            <ul class="dropdown-list">
-              ${visiblePartners
-                .map(
-                  (g) => `
-                    <li>
-                      <a class="dropdown-item" href="partners.html#partner-${esc(g.slug)}">
-                        <span class="dropdown-item-title">${esc(g.name)}</span>
-                      </a>
-                    </li>`
-                )
-                .join("")}
-            </ul>
-          </div>
+        <li class="nav-item">
+          <a class="nav-pill ${page === "partners" ? "active" : ""}" href="partners.html">FEATURED PARTNERS</a>
         </li>`
       : "";
 
     header.innerHTML = `
       <div class="container nav-inner">
         <a href="index.html" class="brand" aria-label="${esc(SITE_CONFIG.companyName)} Home">
-          <img src="assets/images/logo.png" alt="${esc(SITE_CONFIG.companyName)} Logo">
+          <span class="brand-mark">AFC</span>
+          <span class="brand-tagline">
+            <span>RELIABLE SOLUTIONS</span>
+            <span>FOR INNOVATION</span>
+          </span>
         </a>
         <button type="button" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
         <ul class="nav-links">
           <li class="nav-item">
-            <a class="nav-link ${page === "about" ? "active" : ""}" href="about.html">ABOUT</a>
+            <a class="nav-pill ${page === "about" ? "active" : ""}" href="about.html">ABOUT</a>
           </li>
           ${indMenu}
           ${ingMenu}
           ${parMenu}
           <li class="nav-item">
-            <a class="nav-cta" href="contact.html">REQUEST INFORMATION</a>
+            <a class="nav-cta" href="contact.html">REQUEST INFORMATION &rarr;</a>
           </li>
         </ul>
       </div>
     `;
 
-    // Mobile nav + click-to-toggle dropdowns
     const toggleBtn = header.querySelector(".menu-toggle");
     const navList = header.querySelector(".nav-links");
     if (toggleBtn && navList) {
       toggleBtn.addEventListener("click", () => navList.classList.toggle("open"));
     }
 
-    header.querySelectorAll(".nav-trigger").forEach((btn) => {
+    header.querySelectorAll("[data-nav-trigger]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const item = btn.closest(".nav-item");
         const isOpen = item.classList.contains("open");
         header.querySelectorAll(".nav-item.open").forEach((el) => {
           el.classList.remove("open");
-          const t = el.querySelector(".nav-trigger");
+          const t = el.querySelector("[data-nav-trigger]");
           if (t) t.setAttribute("aria-expanded", "false");
         });
         if (!isOpen) {
@@ -343,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!header.contains(e.target)) {
         header.querySelectorAll(".nav-item.open").forEach((el) => {
           el.classList.remove("open");
-          const t = el.querySelector(".nav-trigger");
+          const t = el.querySelector("[data-nav-trigger]");
           if (t) t.setAttribute("aria-expanded", "false");
         });
       }
@@ -353,30 +231,15 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderFooter() {
     const footer = document.getElementById("site-footer");
     if (!footer) return;
-
     footer.innerHTML = `
-      <div class="container">
-        <div class="footer-row">
-          <div>
-            <h4>${esc(SITE_CONFIG.companyName)}</h4>
-            <p>${esc(SITE_CONFIG.tagline)}</p>
-          </div>
-          <ul class="footer-links">
-            <li><a href="about.html">About</a></li>
-            ${visibleIndustries.some(([n]) => n === PC_INDUSTRY) ? '<li><a href="personal-care.html">Personal Care &amp; Beauty</a></li>' : ""}
-            <li><a href="products.html">All Ingredients</a></li>
-            ${visiblePartners.length ? '<li><a href="partners.html">Featured Partners</a></li>' : ""}
-            <li><a href="contact.html">Request Information</a></li>
-          </ul>
-        </div>
-        <div class="footer-bottom">
-          &copy; ${new Date().getFullYear()} ${esc(SITE_CONFIG.companyName)}. All rights reserved.
-        </div>
+      <div class="container footer-inner">
+        <span class="footer-brand">${esc(SITE_CONFIG.shortName)}</span>
+        <span class="footer-tagline">Reliable solutions for innovation</span>
       </div>
     `;
   }
 
-  // 2. Home Page Dynamic Entry Points
+  // 2. Home Page
   function renderHome() {
     const fnEl = document.getElementById("home-functions");
     const indEl = document.getElementById("home-industries");
@@ -384,26 +247,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (fnEl) {
       const fns = visibleGroups.flatMap(([, cats]) => cats);
       fnEl.innerHTML = fns.length
-        ? fns.map((f) => `<a class="chip-link" href="${urlForFn(f)}">${esc(f)}</a>`).join("")
-        : `<p class="section-subtitle">No approved ingredient categories available yet.</p>`;
+        ? fns.map((f) => `<a class="sage-chip" href="${urlForFn(f)}">${esc(f)}</a>`).join("")
+        : `<span class="stat-label">No approved ingredient categories available yet.</span>`;
     }
 
     if (indEl) {
       indEl.innerHTML = visibleIndustries.length
         ? visibleIndustries
-            .map(([name, desc]) => {
-              const count = items.filter((p) => (p.inds || []).includes(name)).length;
-              return `
-                <a class="tile" href="${urlForInd(name)}">
-                  <div>
-                    <div class="tile-title">${esc(name)}</div>
-                    <div class="tile-meta">${esc(desc)}</div>
-                  </div>
-                  <div class="tile-arrow">${count} ${count === 1 ? "ingredient" : "ingredients"} &rarr;</div>
-                </a>`;
-            })
+            .map(([name, desc], idx) => `
+              <a class="tile-card" href="${urlForInd(name)}">
+                <h3>${esc(name)}</h3>
+                <div class="tile-foot">
+                  <span class="tile-foot-text">${esc(desc)}</span>
+                  <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+                </div>
+              </a>`)
             .join("")
-        : `<p class="section-subtitle">No approved industries available yet.</p>`;
+        : `<div class="empty-state">No approved industries available yet.</div>`;
     }
   }
 
@@ -417,21 +277,30 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    grid.innerHTML = visiblePcTiles
-      .map((tile) => {
-        const count = items.filter(
-          (p) => (p.inds || []).includes(PC_INDUSTRY) && matchesFn(p, tile)
-        ).length;
+    const tilesHtml = visiblePcTiles
+      .map((tile, idx) => {
+        const isSage = idx % 3 === 1;
         return `
-          <a class="tile" href="${urlForPcTile(tile)}">
-            <div>
-              <div class="tile-title">${esc(tile)}</div>
-              <div class="tile-meta">${count} ${count === 1 ? "product" : "products"}</div>
+          <a class="tile-card ${isSage ? "is-sage" : ""}" href="${urlForPcTile(tile)}">
+            <h3>${esc(tile)}</h3>
+            <div class="tile-foot">
+              <span class="tile-foot-text">View ingredients</span>
+              <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
             </div>
-            <div class="tile-arrow">View catalogue &rarr;</div>
           </a>`;
       })
       .join("");
+
+    const ctaTileHtml = `
+      <a class="tile-card is-charcoal" href="contact.html">
+        <h3>Need something else?</h3>
+        <div class="tile-foot">
+          <span class="tile-foot-text">Request information</span>
+          <span class="circle-arrow is-yellow">&rarr;</span>
+        </div>
+      </a>`;
+
+    grid.innerHTML = tilesHtml + ctaTileHtml;
   }
 
   // 4. Catalogue Page (products.html?fn=...&ind=...)
@@ -440,176 +309,204 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!grid) return;
 
     const params = new URLSearchParams(window.location.search);
-    const fn = params.get("fn") || "";
+    let activeFn = params.get("fn") || "";
     const ind = params.get("ind") || "";
 
     const crumbEl = document.getElementById("cat-crumb");
     const titleEl = document.getElementById("cat-title");
     const descEl = document.getElementById("cat-desc");
-    const countEl = document.getElementById("cat-count");
+    const fnFiltersEl = document.getElementById("fn-filters");
+    const appRowEl = document.getElementById("app-filter-row");
     const appFiltersEl = document.getElementById("app-filters");
-    const searchInput = document.getElementById("product-search");
 
-    const baseList = items.filter(
-      (p) => matchesFn(p, fn) && (!ind || (p.inds || []).includes(ind))
-    );
+    // Industry-scoped items (or all items if browsing via Ingredients)
+    const scopeItems = items.filter((p) => !ind || (p.inds || []).includes(ind));
 
-    const crumbText =
-      ind && fn
-        ? `INDUSTRIES / ${ind} / ${fn}`
-        : ind
-        ? `INDUSTRIES / ${ind}`
-        : fn
-        ? `INGREDIENTS / ${fn}`
-        : "INGREDIENTS / ALL";
+    // Available function pills in this scope
+    const fnSet = new Set();
+    scopeItems.forEach((p) => {
+      if (p.cat) fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat) : p.cat);
+      if (p.cat2) fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat2) : p.cat2);
+    });
+    if (activeFn) fnSet.add(activeFn);
+    const fnOptions = ["", ...Array.from(fnSet)];
 
-    const titleText = fn || ind || "All Approved Ingredients";
-    const descText =
-      fn === "Emollients"
-        ? "Explore ingredients for skin feel, moisturisation, spreading and formulation performance."
-        : fn
-        ? `Explore ${fn.toLowerCase()} ingredients for your formulations.`
-        : ind
-        ? `Explore ingredient solutions for ${ind}.`
-        : "Browse our full range of approved specialty chemical ingredients.";
-
-    if (crumbEl) crumbEl.textContent = crumbText;
-    if (titleEl) titleEl.textContent = titleText;
-    if (descEl) descEl.textContent = descText;
-    document.title = `${titleText} | ${SITE_CONFIG.companyName}`;
-
-    // Build application filter options dynamically from baseList
+    // Available application pills in this scope
     const appSet = new Set();
-    baseList.forEach((p) => {
+    scopeItems.forEach((p) => {
       if (p.skin) appSet.add("Skin Care");
       if (p.hair) appSet.add("Hair Care");
       (p.oth || []).forEach((tag) => appSet.add(tag));
     });
-    const appOptions = ["All", ...Array.from(appSet)];
-    let activeApp = "All";
+    const appOptions = Array.from(appSet);
+    let activeApp = "";
 
-    if (appFiltersEl) {
-      appFiltersEl.innerHTML =
-        appOptions.length > 1
-          ? appOptions
-              .map(
-                (a) =>
-                  `<button type="button" class="filter-btn ${a === "All" ? "active" : ""}" data-app="${esc(a)}">${esc(a === "All" ? "All Applications" : a)}</button>`
-              )
-              .join("")
-          : "";
-    }
+    const updateHeading = () => {
+      const crumbText =
+        ind && activeFn
+          ? `INDUSTRIES / ${ind} / ${activeFn}`
+          : ind
+          ? `INDUSTRIES / ${ind}`
+          : activeFn
+          ? `INGREDIENTS / ${activeFn}`
+          : "INGREDIENTS / ALL";
 
-    const createCard = (p) => {
-      const tags = [
-        p.skin ? "Skin Care" : "",
-        p.hair ? "Hair Care" : "",
-        ...(p.oth || [])
-      ].filter(Boolean);
+      const rawTitle = ind || activeFn || "All Ingredients";
+      const descText = ind
+        ? `Discover ingredients for innovative ${ind.toLowerCase()} formulations.`
+        : activeFn
+        ? `Explore ${activeFn.toLowerCase()} ingredients for your formulations.`
+        : "Discover specialty ingredients across all approved categories.";
 
-      const fnLabel = p.cat2 ? `${p.cat} Â· ${p.cat2}` : p.cat;
-
-      return `
-        <article class="card">
-          <div class="card-body">
-            <h2 class="card-title">${esc(p.name)}</h2>
-            <p class="card-inci"><strong>INCI:</strong> ${esc(p.inci || "â€”")}</p>
-            <p class="card-fn">Function: ${esc(fnLabel || "â€”")}</p>
-            ${p.desc ? `<p class="card-desc">${esc(p.desc)}</p>` : ""}
-            ${tags.length ? `<p class="card-tags"><strong>Applications:</strong> ${esc(tags.join("  Â·  "))}</p>` : ""}
-            <div class="card-actions">
-              <a class="btn btn-primary" href="${urlForEnquire(p.name)}">Enquire</a>
-            </div>
-          </div>
-        </article>
-      `;
+      if (crumbEl) crumbEl.textContent = crumbText;
+      if (titleEl) titleEl.innerHTML = highlightLastPhrase(rawTitle);
+      if (descEl) descEl.textContent = descText;
+      document.title = `${rawTitle} | ${SITE_CONFIG.companyName}`;
     };
 
-    const draw = () => {
-      const q = (searchInput?.value || "").trim().toLowerCase();
-      const filtered = baseList.filter((p) => {
-        const pTags = [
+    const renderFilterBars = () => {
+      if (fnFiltersEl) {
+        fnFiltersEl.innerHTML = fnOptions
+          .map((fnVal) => {
+            const label = fnVal || "All functions";
+            const isAct = fnVal === activeFn;
+            return `<button type="button" class="filter-pill ${isAct ? "active" : ""}" data-fn-opt="${esc(fnVal)}">${esc(label)}</button>`;
+          })
+          .join("");
+      }
+
+      if (appRowEl && appFiltersEl) {
+        if (appOptions.length) {
+          appRowEl.hidden = false;
+          appFiltersEl.innerHTML = appOptions
+            .map((appVal) => {
+              const isAct = appVal === activeApp;
+              return `<button type="button" class="filter-pill ${isAct ? "active" : ""}" data-app-opt="${esc(appVal)}">${esc(appVal)}</button>`;
+            })
+            .join("");
+        } else {
+          appRowEl.hidden = true;
+        }
+      }
+    };
+
+    const renderProducts = () => {
+      updateHeading();
+      const filtered = scopeItems.filter((p) => {
+        const matchFn = matchesFn(p, activeFn);
+        const tags = [
           p.skin ? "Skin Care" : "",
           p.hair ? "Hair Care" : "",
           ...(p.oth || [])
         ].filter(Boolean);
-
-        const okApp = activeApp === "All" || pTags.includes(activeApp);
-        const okQuery =
-          !q ||
-          (p.name || "").toLowerCase().includes(q) ||
-          (p.inci || "").toLowerCase().includes(q) ||
-          (p.cat || "").toLowerCase().includes(q) ||
-          (p.cat2 || "").toLowerCase().includes(q) ||
-          (p.desc || "").toLowerCase().includes(q);
-        return okApp && okQuery;
+        const matchApp = !activeApp || tags.includes(activeApp);
+        return matchFn && matchApp;
       });
 
-      if (countEl) {
-        countEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "product" : "products"}`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No approved ingredients match the selected filter.</div>`;
+        return;
       }
 
-      grid.innerHTML = filtered.length
-        ? filtered.map(createCard).join("")
-        : `<div class="empty-state">No approved products match this selection.</div>`;
+      grid.innerHTML = filtered
+        .map((p) => {
+          const tags = [
+            p.skin ? "Skin Care" : "",
+            p.hair ? "Hair Care" : "",
+            ...(p.oth || [])
+          ].filter(Boolean);
+
+          const primaryBadge = ind === PC_INDUSTRY ? tileOf(p.cat) : p.cat;
+          const inciLine = p.inci ? esc(p.inci) : "&mdash;";
+
+          return `
+            <article class="product-card">
+              <div>
+                <span class="sage-chip-sm">${esc(primaryBadge)}</span>
+                <h3>${esc(p.name)}</h3>
+                <p class="product-inci">INCI: ${inciLine}</p>
+                ${tags.length ? `<div class="product-apps">${tags.map(esc).join(" &middot; ")}</div>` : ""}
+                ${p.desc ? `<p class="product-desc">${esc(p.desc)}</p>` : ""}
+              </div>
+              <a class="btn btn-charcoal btn-block-between" href="${urlForEnquire(p.name)}">
+                <span>Enquire about product</span>
+                <span>&rarr;</span>
+              </a>
+            </article>`;
+        })
+        .join("");
     };
+
+    if (fnFiltersEl) {
+      fnFiltersEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-fn-opt]");
+        if (!btn) return;
+        activeFn = btn.dataset.fnOpt;
+        renderFilterBars();
+        renderProducts();
+      });
+    }
 
     if (appFiltersEl) {
       appFiltersEl.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-app]");
+        const btn = e.target.closest("[data-app-opt]");
         if (!btn) return;
-        activeApp = btn.dataset.app;
-        appFiltersEl.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        draw();
+        const val = btn.dataset.appOpt;
+        activeApp = activeApp === val ? "" : val;
+        renderFilterBars();
+        renderProducts();
       });
     }
 
-    if (searchInput) {
-      searchInput.addEventListener("input", draw);
-    }
-
-    draw();
+    renderFilterBars();
+    renderProducts();
   }
 
-  // 5. Featured Partners Page (Branding only)
+  // 5. Featured Partners Page (branding only)
   function renderPartners() {
-    const container = document.getElementById("partners-grid");
-    if (!container) return;
+    const grid = document.getElementById("partners-grid");
+    if (!grid) return;
 
     if (!visiblePartners.length) {
-      container.innerHTML = `<div class="empty-state">No featured partner portfolios are currently published.</div>`;
+      grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No featured partners are currently listed.</div>`;
       return;
     }
 
-    container.innerHTML = visiblePartners
-      .map(
-        (g) => `
-          <article class="card" id="partner-${esc(g.slug)}">
-            <div class="card-body">
-              <h2 class="card-title">${esc(g.name)}</h2>
-              ${g.subs
-                .map(
-                  (s) => `
-                    <div class="partner-sub">
-                      <div class="partner-sub-title">${esc(s.sub)}</div>
-                      <div class="partner-products">${esc(s.names.join("  Â·  "))}</div>
-                    </div>`
-                )
-                .join("")}
-              <div class="card-actions">
-                <a class="btn btn-outline" href="${urlForEnquire(g.name + " Portfolio")}">Request Partner Information</a>
+    grid.innerHTML = visiblePartners
+      .map((partner) => {
+        const pills = partner.subs.length ? partner.subs : partner.cats;
+        const summary = partner.subs.length
+          ? `${partner.subs.join(" and ")} solutions.`
+          : `${partner.cats.join(", ")} portfolio.`;
+        const targetFn = partner.cats[0] || "";
+        const targetHref = targetFn ? urlForFn(targetFn) : "products.html";
+
+        return `
+          <article class="partner-card">
+            <div>
+              <div class="partner-head">
+                <span class="partner-avatar">${esc(partner.initial)}</span>
+                <h3>${esc(partner.name)}</h3>
+              </div>
+              <p class="partner-summary">${esc(summary)}</p>
+              <div class="partner-tags">
+                ${pills.map((t) => `<span class="partner-tag">${esc(t)}</span>`).join("")}
               </div>
             </div>
-          </article>`
-      )
+            <a class="btn btn-charcoal btn-block-between" href="${targetHref}">
+              <span>Explore selected portfolio</span>
+              <span>&rarr;</span>
+            </a>
+          </article>`;
+      })
       .join("");
   }
 
-  // 6. Contact / Request Information Page
+  // 6. Contact / Request Information Page (Email + Phone Call)
   function renderContact() {
     const params = new URLSearchParams(window.location.search);
     const prefillProduct = params.get("product") || "";
+
     const prodInput = document.getElementById("inquiry-product");
     if (prodInput && prefillProduct) {
       prodInput.value = prefillProduct;
@@ -619,17 +516,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const phoneEl = document.getElementById("contact-phone");
     const addrEl = document.getElementById("contact-address");
     const hoursEl = document.getElementById("contact-hours");
-    const waEl = document.getElementById("contact-wa");
+    const emailBtn = document.getElementById("contact-email-btn");
+    const callBtn = document.getElementById("contact-call-btn");
+    const telHref = `tel:${SITE_CONFIG.phone.replace(/[^+\d]/g, "")}`;
 
-    if (emailEl) emailEl.textContent = SITE_CONFIG.email;
-    if (phoneEl) phoneEl.textContent = SITE_CONFIG.phone;
+    if (emailEl) {
+      emailEl.innerHTML = `<a href="mailto:${esc(SITE_CONFIG.email)}">${esc(SITE_CONFIG.email)}</a>`;
+    }
+    if (phoneEl) {
+      phoneEl.innerHTML = `<a href="${esc(telHref)}">${esc(SITE_CONFIG.phone)}</a>`;
+    }
     if (addrEl) addrEl.textContent = SITE_CONFIG.address;
     if (hoursEl) hoursEl.textContent = SITE_CONFIG.hours;
-    if (waEl) {
-      const msg = prefillProduct
-        ? `Hello ${SITE_CONFIG.companyName}, I would like to request information regarding ${prefillProduct}.`
-        : `Hello ${SITE_CONFIG.companyName}, I would like to make an inquiry.`;
-      waEl.href = getWaUrl(msg);
+
+    if (emailBtn) {
+      const subject = prefillProduct
+        ? `Product Inquiry: ${prefillProduct}`
+        : `General Inquiry - ${SITE_CONFIG.companyName}`;
+      const body = prefillProduct
+        ? `Hello ${SITE_CONFIG.companyName},\n\nI would like to request information regarding ${prefillProduct}.\n\nBest regards,`
+        : `Hello ${SITE_CONFIG.companyName},\n\nI would like to make an inquiry.\n\nBest regards,`;
+      emailBtn.href = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+    if (callBtn) {
+      callBtn.href = telHref;
     }
 
     const form = document.getElementById("inquiry-form");
@@ -637,24 +547,37 @@ document.addEventListener("DOMContentLoaded", () => {
     if (form && status) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const productName = (prodInput?.value || "").trim();
+        const nameVal = (document.getElementById("inquiry-name")?.value || "").trim();
+        const companyVal = (document.getElementById("inquiry-company")?.value || "").trim();
+        const emailVal = (document.getElementById("inquiry-email")?.value || "").trim();
+        const productVal = (prodInput?.value || "").trim();
+        const msgVal = (document.getElementById("inquiry-message")?.value || "").trim();
+
+        const subject = productVal
+          ? `Product Inquiry: ${productVal}`
+          : `Website Inquiry from ${nameVal || "Prospective Client"}`;
+        const body = [
+          `Name: ${nameVal}`,
+          companyVal ? `Company: ${companyVal}` : "",
+          `Email: ${emailVal}`,
+          productVal ? `Product / Topic: ${productVal}` : "",
+          "",
+          msgVal
+        ].filter((line, idx, arr) => line !== "" || arr[idx - 1] !== "").join("\n");
+
         status.hidden = false;
-        status.textContent = productName
-          ? `Request recorded (static preview) for "${productName}". Connect this form to your backend or email service before launch.`
-          : "Request recorded (static preview). Connect this form to your backend or email service before launch.";
+        status.textContent = `Opening your email client to send this inquiry to ${SITE_CONFIG.email}...`;
+        window.location.href = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       });
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const page = document.body.dataset.page || "";
-    renderHeader(page);
-    renderFooter();
-
-    if (page === "home") renderHome();
-    if (page === "personal-care") renderPersonalCare();
-    if (page === "products") renderCatalogue();
-    if (page === "partners") renderPartners();
-    if (page === "contact") renderContact();
-  });
-})();
+  const page = document.body.dataset.page || "home";
+  renderHeader(page);
+  renderFooter();
+  if (page === "home") renderHome();
+  if (page === "personal-care") renderPersonalCare();
+  if (page === "products") renderCatalogue();
+  if (page === "partners") renderPartners();
+  if (page === "contact") renderContact();
+});

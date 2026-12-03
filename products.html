@@ -11,24 +11,40 @@
   <header id="site-header" class="navbar"></header>
 
   <main>
-    <section class="page-header">
+    <section class="page-hero">
       <div class="container">
-        <div id="cat-crumb" class="breadcrumb">INGREDIENTS</div>
+        <div id="cat-crumb" class="gold-label">INGREDIENTS</div>
         <h1 id="cat-title">Ingredients Catalogue</h1>
-        <p id="cat-desc">Explore specialty ingredients for your formulations.</p>
+        <p id="cat-desc">Discover ingredients for innovative formulations.</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section-block">
       <div class="container">
-        <div class="toolbar">
-          <div id="cat-count" class="result-count"></div>
-          <div class="filter-controls">
-            <div id="app-filters" class="filter-controls"></div>
-            <input type="search" id="product-search" class="search-input" placeholder="Search name, INCI, or function...">
+        <div class="filter-group">
+          <div class="filter-row">
+            <span class="filter-row-label">FUNCTION</span>
+            <div id="fn-filters" class="filter-row"></div>
+          </div>
+          <div id="app-filter-row" class="filter-row" hidden>
+            <span class="filter-row-label">APPLICATION</span>
+            <div id="app-filters" class="filter-row"></div>
           </div>
         </div>
+
+        <div class="section-head">
+          <h2 style="font-size: 28px;">Available ingredients</h2>
+        </div>
         <div id="product-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="cta-band-wrap">
+      <div class="container">
+        <div class="cta-band">
+          <h2>Looking for something specific?</h2>
+          <a href="contact.html" class="btn btn-yellow">Request information &rarr;</a>
+        </div>
       </div>
     </section>
   </main>
