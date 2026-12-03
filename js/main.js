@@ -192,10 +192,10 @@
         </li>`
       : "";
 
-    header.innerHTML = `
+   header.innerHTML = `
       <div class="container nav-inner">
         <a href="index.html" class="brand" aria-label="${esc(SITE_CONFIG.companyName)} Home">
-          <span class="logo.png"></span>
+          <img src="assets/images/logo.png" alt="${esc(SITE_CONFIG.companyName)} Logo">
         </a>
         <button type="button" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
         <ul class="nav-links">
