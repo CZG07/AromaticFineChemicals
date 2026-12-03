@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const urlForFn = (fn) => `products.html?fn=${encodeURIComponent(fn)}`;
+  const urlForGroup = (group) => `products.html?group=${encodeURIComponent(group)}`;
   const urlForInd = (ind) =>
     ind === PC_INDUSTRY
       ? "personal-care.html"
@@ -103,6 +104,23 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${esc(parts.join(" "))} <span class="hl-yellow">${esc(last)}</span>`;
   }
 
+  // Reusable industry tile grid renderer (used on index.html and industries.html)
+  function renderIndustryGrid(targetEl) {
+    if (!targetEl) return;
+    targetEl.innerHTML = visibleIndustries.length
+      ? visibleIndustries
+          .map(([name, desc], idx) => `
+            <a class="tile-card" href="${urlForInd(name)}">
+              <h3>${esc(name)}</h3>
+              <div class="tile-foot">
+                <span class="tile-foot-text">${esc(desc)}</span>
+                <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+              </div>
+            </a>`)
+          .join("")
+      : `<div class="empty-state">No approved industries available yet.</div>`;
+  }
+
   // 1. Shared Header & Footer
   function renderHeader(page) {
     const header = document.getElementById("site-header");
@@ -110,15 +128,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const params = new URLSearchParams(window.location.search);
     const hasIndParam = Boolean(params.get("ind"));
-    const hasFnParam = Boolean(params.get("fn"));
 
-    const indActive = page === "personal-care" || (page === "products" && hasIndParam);
-    const ingActive = page === "products" && !hasIndParam && (hasFnParam || true);
+    const indActive =
+      page === "industries" ||
+      page === "personal-care" ||
+      (page === "products" && hasIndParam);
+    const ingActive =
+      page === "ingredients" ||
+      (page === "products" && !hasIndParam);
 
     const indMenu = visibleIndustries.length
       ? `
-        <li class="nav-item">
-          <button type="button" class="nav-pill ${indActive ? "active" : ""}" data-nav-trigger aria-expanded="false">INDUSTRIES</button>
+        <li class="nav-item has-dropdown">
+          <a class="nav-pill ${indActive ? "active" : ""}" href="industries.html">INDUSTRIES</a>
           <div class="dropdown-panel">
             <ul class="dropdown-list">
               ${visibleIndustries
@@ -140,7 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const ingMenu = visibleGroups.length
       ? `
         <li class="nav-item has-mega">
-          <button type="button" class="nav-pill ${!indActive && ingActive ? "active" : ""}" data-nav-trigger aria-expanded="false">INGREDIENTS</button>
+          <a class="nav-pill ${ingActive ? "active" : ""}" href="ingredients.html">INGREDIENTS</a>
           <div class="dropdown-panel mega">
             <div class="mega-grid">
               ${visibleGroups
@@ -199,33 +221,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (toggleBtn && navList) {
       toggleBtn.addEventListener("click", () => navList.classList.toggle("open"));
     }
-
-    header.querySelectorAll("[data-nav-trigger]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const item = btn.closest(".nav-item");
-        const isOpen = item.classList.contains("open");
-        header.querySelectorAll(".nav-item.open").forEach((el) => {
-          el.classList.remove("open");
-          const t = el.querySelector("[data-nav-trigger]");
-          if (t) t.setAttribute("aria-expanded", "false");
-        });
-        if (!isOpen) {
-          item.classList.add("open");
-          btn.setAttribute("aria-expanded", "true");
-        }
-      });
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!header.contains(e.target)) {
-        header.querySelectorAll(".nav-item.open").forEach((el) => {
-          el.classList.remove("open");
-          const t = el.querySelector("[data-nav-trigger]");
-          if (t) t.setAttribute("aria-expanded", "false");
-        });
-      }
-    });
   }
 
   function renderFooter() {
@@ -251,20 +246,40 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<span class="stat-label">No approved ingredient categories available yet.</span>`;
     }
 
-    if (indEl) {
-      indEl.innerHTML = visibleIndustries.length
-        ? visibleIndustries
-            .map(([name, desc], idx) => `
-              <a class="tile-card" href="${urlForInd(name)}">
-                <h3>${esc(name)}</h3>
-                <div class="tile-foot">
-                  <span class="tile-foot-text">${esc(desc)}</span>
-                  <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
-                </div>
-              </a>`)
-            .join("")
-        : `<div class="empty-state">No approved industries available yet.</div>`;
+    renderIndustryGrid(indEl);
+  }
+
+  // 2b. Dedicated Industries Landing Page (industries.html)
+  function renderIndustriesPage() {
+    renderIndustryGrid(document.getElementById("industries-page-grid"));
+  }
+
+  // 2c. Dedicated Ingredients Function Group Tiles Page (ingredients.html)
+  function renderIngredientsPage() {
+    const grid = document.getElementById("fn-group-tiles");
+    if (!grid) return;
+
+    if (!visibleGroups.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No approved ingredient function groups are listed yet.</div>`;
+      return;
     }
+
+    grid.innerHTML = visibleGroups
+      .map(([groupName, cats], idx) => {
+        const isSage = idx % 3 === 1;
+        return `
+          <a class="tile-card ${isSage ? "is-sage" : ""}" href="${urlForGroup(groupName)}">
+            <div>
+              <h3>${esc(groupName)}</h3>
+              <p class="tile-sublist">${cats.map(esc).join(" &middot; ")}</p>
+            </div>
+            <div class="tile-foot">
+              <span class="tile-foot-text">View ingredients</span>
+              <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+            </div>
+          </a>`;
+      })
+      .join("");
   }
 
   // 3. Personal Care & Beauty Tiles Page (2-click path)
@@ -303,7 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = tilesHtml + ctaTileHtml;
   }
 
-  // 4. Catalogue Page (products.html?fn=...&ind=...)
+  // 4. Catalogue Page (products.html?fn=...&ind=...&group=...)
   function renderCatalogue() {
     const grid = document.getElementById("product-grid");
     if (!grid) return;
@@ -311,6 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
     let activeFn = params.get("fn") || "";
     const ind = params.get("ind") || "";
+    const group = params.get("group") || "";
 
     const crumbEl = document.getElementById("cat-crumb");
     const titleEl = document.getElementById("cat-title");
@@ -319,14 +335,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const appRowEl = document.getElementById("app-filter-row");
     const appFiltersEl = document.getElementById("app-filters");
 
-    // Industry-scoped items (or all items if browsing via Ingredients)
-    const scopeItems = items.filter((p) => !ind || (p.inds || []).includes(ind));
+    const groupEntry = (DATA.functionGroups || []).find(([gName]) => gName === group);
+    const groupCats = groupEntry ? groupEntry[1] : [];
+
+    // Scope items by industry or function group
+    const scopeItems = items.filter((p) => {
+      const matchInd = !ind || (p.inds || []).includes(ind);
+      const matchGrp = !group || groupCats.some((c) => matchesFn(p, c));
+      return matchInd && matchGrp;
+    });
 
     // Available function pills in this scope
     const fnSet = new Set();
     scopeItems.forEach((p) => {
-      if (p.cat) fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat) : p.cat);
-      if (p.cat2) fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat2) : p.cat2);
+      if (p.cat && (!group || groupCats.includes(p.cat))) {
+        fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat) : p.cat);
+      }
+      if (p.cat2 && (!group || groupCats.includes(p.cat2))) {
+        fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat2) : p.cat2);
+      }
     });
     if (activeFn) fnSet.add(activeFn);
     const fnOptions = ["", ...Array.from(fnSet)];
@@ -347,13 +374,19 @@ document.addEventListener("DOMContentLoaded", () => {
           ? `INDUSTRIES / ${ind} / ${activeFn}`
           : ind
           ? `INDUSTRIES / ${ind}`
+          : group && activeFn
+          ? `INGREDIENTS / ${group} / ${activeFn}`
+          : group
+          ? `INGREDIENTS / ${group}`
           : activeFn
           ? `INGREDIENTS / ${activeFn}`
           : "INGREDIENTS / ALL";
 
-      const rawTitle = ind || activeFn || "All Ingredients";
+      const rawTitle = activeFn || group || ind || "All Ingredients";
       const descText = ind
         ? `Discover ingredients for innovative ${ind.toLowerCase()} formulations.`
+        : group && !activeFn
+        ? `Explore ${group.toLowerCase()} ingredients for your formulations.`
         : activeFn
         ? `Explore ${activeFn.toLowerCase()} ingredients for your formulations.`
         : "Discover specialty ingredients across all approved categories.";
@@ -576,6 +609,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderHeader(page);
   renderFooter();
   if (page === "home") renderHome();
+  if (page === "industries") renderIndustriesPage();
+  if (page === "ingredients") renderIngredientsPage();
   if (page === "personal-care") renderPersonalCare();
   if (page === "products") renderCatalogue();
   if (page === "partners") renderPartners();

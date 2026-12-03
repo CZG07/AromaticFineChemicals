@@ -1033,3 +1033,21 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+/* Desktop hover dropdowns for clickable INDUSTRIES & INGREDIENTS pills */
+@media (min-width: 921px) {
+  .nav-item.has-dropdown:hover > .dropdown-panel,
+  .nav-item.has-mega:hover > .dropdown-panel {
+    display: block;
+  }
+}
+
+.tile-sublist {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.tile-card.is-sage .tile-sublist {
+  color: var(--hero-muted);
+}
