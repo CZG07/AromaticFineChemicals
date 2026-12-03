@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
   const SITE_CONFIG = {
     companyName: "Aromatic Fine Chemicals",
     shortName: "AFC",
@@ -197,8 +197,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <a href="index.html" class="brand" aria-label="${esc(SITE_CONFIG.companyName)} Home">
           <span class="brand-mark">AFC</span>
           <span class="brand-tagline">
-            <span>RELIABLE SOLUTIONS</span>
-            <span>FOR INNOVATION</span>
           </span>
         </a>
         <button type="button" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
