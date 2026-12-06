@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   const SITE_CONFIG = {
     companyName: "Aromatic Fine Chemicals",
     shortName: "AFC",
@@ -14,8 +14,10 @@
     meta: { enteredCount: 0, approvedCount: 0 },
     functionGroups: [],
     industries: [],
+    industryTiles: {},
     personalCareTiles: [],
     tileMap: {},
+    cityflowerTiles: [],
     items: []
   };
 
@@ -32,9 +34,14 @@
 
   const tileOf = (cat) => (cat && tileMap[cat] ? tileMap[cat] : cat);
 
+  const itemTiles = (p) =>
+    [p.tile, p.tile2, tileOf(p.cat), tileOf(p.cat2)].filter(Boolean);
+
+  const itemSubs = (p) => [p.cat, p.cat2].filter(Boolean);
+
   const matchesFn = (item, fn) => {
     if (!fn) return true;
-    return [item.cat, item.cat2].some((c) => c && (c === fn || tileOf(c) === fn));
+    return itemSubs(item).includes(fn) || itemTiles(item).includes(fn);
   };
 
   const urlForFn = (fn) => `products.html?fn=${encodeURIComponent(fn)}`;
@@ -44,20 +51,21 @@
       ? "personal-care.html"
       : `products.html?ind=${encodeURIComponent(ind)}`;
   const urlForPcTile = (tile) =>
-    `products.html?ind=${encodeURIComponent(PC_INDUSTRY)}&fn=${encodeURIComponent(tile)}`;
+    `products.html?ind=${encodeURIComponent(PC_INDUSTRY)}&group=${encodeURIComponent(tile)}`;
   const urlForEnquire = (productName) =>
     `contact.html?product=${encodeURIComponent(productName)}`;
 
-  // Build visible menus & tiles strictly from approved items
+  // Visible sub groups and main tiles strictly from approved items
   const activeCats = new Set();
+  const activeTiles = new Set();
   items.forEach((p) => {
-    if (p.cat) activeCats.add(p.cat);
-    if (p.cat2) activeCats.add(p.cat2);
+    itemSubs(p).forEach((c) => activeCats.add(c));
+    itemTiles(p).forEach((t) => activeTiles.add(t));
   });
 
   const visibleGroups = (DATA.functionGroups || [])
     .map(([groupName, cats]) => [groupName, cats.filter((c) => activeCats.has(c))])
-    .filter(([, cats]) => cats.length > 0);
+    .filter(([groupName, cats]) => cats.length > 0 || activeTiles.has(groupName));
 
   const visibleIndustries = (DATA.industries || []).filter(([indName]) =>
     items.some((p) => (p.inds || []).includes(indName))
@@ -65,9 +73,7 @@
 
   const visiblePcTiles = (DATA.personalCareTiles || []).filter((tile) =>
     items.some(
-      (p) =>
-        (p.inds || []).includes(PC_INDUSTRY) &&
-        [p.cat, p.cat2].some((c) => c && (c === tile || tileOf(c) === tile))
+      (p) => (p.inds || []).includes(PC_INDUSTRY) && itemTiles(p).includes(tile)
     )
   );
 
@@ -75,9 +81,10 @@
   const partnerMap = {};
   items.forEach((p) => {
     if (p.par && p.par.toLowerCase() !== "none") {
-      partnerMap[p.par] = partnerMap[p.par] || { subs: new Set(), cats: new Set() };
+      partnerMap[p.par] = partnerMap[p.par] || { subs: new Set(), cats: new Set(), tiles: new Set() };
       if (p.sub) partnerMap[p.par].subs.add(p.sub);
       if (p.cat) partnerMap[p.par].cats.add(p.cat);
+      if (p.tile) partnerMap[p.par].tiles.add(p.tile);
     }
   });
 
@@ -85,10 +92,22 @@
     name,
     initial: name.trim().charAt(0).toUpperCase(),
     subs: Array.from(partnerMap[name].subs),
-    cats: Array.from(partnerMap[name].cats)
+    cats: Array.from(partnerMap[name].cats),
+    tiles: Array.from(partnerMap[name].tiles),
+    tilesOnly: false
   }));
 
-  // Helper: highlight the final word/phrase of a heading in yellow
+  if ((DATA.cityflowerTiles || []).length > 0 && !partnerMap["Cityflower"]) {
+    visiblePartners.push({
+      name: "Cityflower",
+      initial: "C",
+      subs: DATA.cityflowerTiles,
+      cats: [],
+      tiles: [],
+      tilesOnly: true
+    });
+  }
+
   function highlightLastPhrase(text) {
     const clean = String(text || "").trim();
     if (!clean) return "";
@@ -104,7 +123,6 @@
     return `${esc(parts.join(" "))} <span class="hl-yellow">${esc(last)}</span>`;
   }
 
-  // Reusable industry tile grid renderer (used on index.html and industries.html)
   function renderIndustryGrid(targetEl) {
     if (!targetEl) return;
     targetEl.innerHTML = visibleIndustries.length
@@ -192,7 +210,7 @@
         </li>`
       : "";
 
-   header.innerHTML = `
+    header.innerHTML = `
       <div class="container nav-inner">
         <a href="index.html" class="brand" aria-label="${esc(SITE_CONFIG.companyName)} Home">
           <img src="assets/images/logo.png" alt="${esc(SITE_CONFIG.companyName)} Logo">
@@ -245,12 +263,12 @@
     renderIndustryGrid(indEl);
   }
 
-  // 2b. Dedicated Industries Landing Page (industries.html)
+  // 2b. Dedicated Industries Landing Page
   function renderIndustriesPage() {
     renderIndustryGrid(document.getElementById("industries-page-grid"));
   }
 
-  // 2c. Dedicated Ingredients Function Group Tiles Page (ingredients.html)
+  // 2c. Dedicated Ingredients Main Tile Page
   function renderIngredientsPage() {
     const grid = document.getElementById("fn-group-tiles");
     if (!grid) return;
@@ -331,30 +349,24 @@
     const appRowEl = document.getElementById("app-filter-row");
     const appFiltersEl = document.getElementById("app-filters");
 
-    const groupEntry = (DATA.functionGroups || []).find(([gName]) => gName === group);
-    const groupCats = groupEntry ? groupEntry[1] : [];
-
-    // Scope items by industry or function group
     const scopeItems = items.filter((p) => {
       const matchInd = !ind || (p.inds || []).includes(ind);
-      const matchGrp = !group || groupCats.some((c) => matchesFn(p, c));
+      const matchGrp = !group || itemTiles(p).includes(group);
       return matchInd && matchGrp;
     });
 
-    // Available function pills in this scope
+    // Sub-group filter pills available in this scope
     const fnSet = new Set();
     scopeItems.forEach((p) => {
-      if (p.cat && (!group || groupCats.includes(p.cat))) {
-        fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat) : p.cat);
-      }
-      if (p.cat2 && (!group || groupCats.includes(p.cat2))) {
-        fnSet.add(ind === PC_INDUSTRY ? tileOf(p.cat2) : p.cat2);
-      }
+      itemSubs(p).forEach((sub) => {
+        if (!group || tileOf(sub) === group) {
+          fnSet.add(sub);
+        }
+      });
     });
     if (activeFn) fnSet.add(activeFn);
     const fnOptions = ["", ...Array.from(fnSet)];
 
-    // Available application pills in this scope
     const appSet = new Set();
     scopeItems.forEach((p) => {
       if (p.skin) appSet.add("Skin Care");
@@ -366,7 +378,11 @@
 
     const updateHeading = () => {
       const crumbText =
-        ind && activeFn
+        ind && group && activeFn
+          ? `INDUSTRIES / ${ind} / ${group} / ${activeFn}`
+          : ind && group
+          ? `INDUSTRIES / ${ind} / ${group}`
+          : ind && activeFn
           ? `INDUSTRIES / ${ind} / ${activeFn}`
           : ind
           ? `INDUSTRIES / ${ind}`
@@ -379,13 +395,12 @@
           : "INGREDIENTS / ALL";
 
       const rawTitle = activeFn || group || ind || "All Ingredients";
-      const descText = ind
-        ? `Discover ingredients for innovative ${ind.toLowerCase()} formulations.`
-        : group && !activeFn
-        ? `Explore ${group.toLowerCase()} ingredients for your formulations.`
-        : activeFn
-        ? `Explore ${activeFn.toLowerCase()} ingredients for your formulations.`
-        : "Discover specialty ingredients across all approved categories.";
+      const descText =
+        group || activeFn
+          ? `Explore ${(activeFn || group).toLowerCase()} ingredients for your formulations.`
+          : ind
+          ? `Discover ingredients for innovative ${ind.toLowerCase()} formulations.`
+          : "Discover specialty ingredients across all approved categories.";
 
       if (crumbEl) crumbEl.textContent = crumbText;
       if (titleEl) titleEl.innerHTML = highlightLastPhrase(rawTitle);
@@ -445,7 +460,7 @@
             ...(p.oth || [])
           ].filter(Boolean);
 
-          const primaryBadge = ind === PC_INDUSTRY ? tileOf(p.cat) : p.cat;
+          const primaryBadge = p.cat || p.tile;
           const inciLine = p.inci ? esc(p.inci) : "&mdash;";
 
           return `
@@ -491,7 +506,7 @@
     renderProducts();
   }
 
-  // 5. Featured Partners Page (branding only)
+  // 5. Featured Partners Page (branding only + Cityflower tiles-only support)
   function renderPartners() {
     const grid = document.getElementById("partners-grid");
     if (!grid) return;
@@ -504,11 +519,20 @@
     grid.innerHTML = visiblePartners
       .map((partner) => {
         const pills = partner.subs.length ? partner.subs : partner.cats;
-        const summary = partner.subs.length
+        const summary = partner.tilesOnly
+          ? "Fragrance and flavour solutions across personal care, home care, and food."
+          : partner.subs.length
           ? `${partner.subs.join(" and ")} solutions.`
           : `${partner.cats.join(", ")} portfolio.`;
         const targetFn = partner.cats[0] || "";
-        const targetHref = targetFn ? urlForFn(targetFn) : "products.html";
+        const targetHref = partner.tilesOnly
+          ? urlForEnquire("Cityflower Fragrances & Flavours")
+          : targetFn
+          ? urlForFn(targetFn)
+          : "products.html";
+        const ctaLabel = partner.tilesOnly
+          ? "Enquire fragrance & flavour range"
+          : "Explore selected portfolio";
 
         return `
           <article class="partner-card">
@@ -523,7 +547,7 @@
               </div>
             </div>
             <a class="btn btn-charcoal btn-block-between" href="${targetHref}">
-              <span>Explore selected portfolio</span>
+              <span>${esc(ctaLabel)}</span>
               <span>&rarr;</span>
             </a>
           </article>`;
@@ -531,7 +555,7 @@
       .join("");
   }
 
-  // 6. Contact / Request Information Page (Email + Phone Call)
+  // 6. Contact / Request Information Page
   function renderContact() {
     const params = new URLSearchParams(window.location.search);
     const prefillProduct = params.get("product") || "";
