@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
   const SITE_CONFIG = {
     companyName: "Aromatic Fine Chemicals",
     shortName: "AFC",
@@ -123,18 +123,44 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${esc(parts.join(" "))} <span class="hl-yellow">${esc(last)}</span>`;
   }
 
+  const INDUSTRY_IMAGES = {
+    "Personal Care & Beauty": "IND-PERSONAL CARE & BEAUTY.jpg",
+    "Home Care & I&I": "IND-HOMECARE &I&I.jpg",
+    "Food & Nutraceuticals": "IND-FOOD&NUTRACEUTICALS.jpg",
+    "Industrial Rubber & Coatings": "IND-INDUSTRIAL RUBBER & COATINGS.jpg"
+  };
+
+  const TILE_IMAGES = {
+    "Actives": "FG-ACTIVES.jpg",
+    "Cleansing": "FG-CLEANSING.jpg",
+    "Conditioning & Moisturising": "FG-CONDITIONING&MOISTURIZING.jpg",
+    "Fragrances": "FG-FRAGRANCES.jpg",
+    "Preservation": "FG-PROTECTION&PERFORMANCE.jpg",
+    "Sun Protection": "FG-SUNPROTECTION.jpg",
+    "Texture & Stability": "FG-TEXTURES&STABILITY.jpg"
+  };
+
+  const imageSrc = (filename) =>
+    filename ? `assets/images/${encodeURIComponent(filename)}` : "";
+
   function renderIndustryGrid(targetEl) {
     if (!targetEl) return;
     targetEl.innerHTML = visibleIndustries.length
       ? visibleIndustries
-          .map(([name, desc], idx) => `
-            <a class="tile-card" href="${urlForInd(name)}">
-              <h3>${esc(name)}</h3>
-              <div class="tile-foot">
-                <span class="tile-foot-text">${esc(desc)}</span>
-                <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
-              </div>
-            </a>`)
+          .map(([name, desc], idx) => {
+            const img = imageSrc(INDUSTRY_IMAGES[name]);
+            return `
+              <a class="tile-card ${img ? "has-media" : ""}" href="${urlForInd(name)}">
+                ${img ? `<div class="tile-media"><img src="${img}" alt="${esc(name)}" loading="lazy"></div>` : ""}
+                <div class="tile-body">
+                  <h3>${esc(name)}</h3>
+                  <div class="tile-foot">
+                    <span class="tile-foot-text">${esc(desc)}</span>
+                    <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+                  </div>
+                </div>
+              </a>`;
+          })
           .join("")
       : `<div class="empty-state">No approved industries available yet.</div>`;
   }
@@ -281,15 +307,19 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.innerHTML = visibleGroups
       .map(([groupName, cats], idx) => {
         const isSage = idx % 3 === 1;
+        const img = imageSrc(TILE_IMAGES[groupName]);
         return `
-          <a class="tile-card ${isSage ? "is-sage" : ""}" href="${urlForGroup(groupName)}">
-            <div>
-              <h3>${esc(groupName)}</h3>
-              <p class="tile-sublist">${cats.map(esc).join(" &middot; ")}</p>
-            </div>
-            <div class="tile-foot">
-              <span class="tile-foot-text">View ingredients</span>
-              <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+          <a class="tile-card ${isSage ? "is-sage" : ""} ${img ? "has-media" : ""}" href="${urlForGroup(groupName)}">
+            ${img ? `<div class="tile-media"><img src="${img}" alt="${esc(groupName)}" loading="lazy"></div>` : ""}
+            <div class="tile-body">
+              <div>
+                <h3>${esc(groupName)}</h3>
+                <p class="tile-sublist">${cats.map(esc).join(" &middot; ")}</p>
+              </div>
+              <div class="tile-foot">
+                <span class="tile-foot-text">View ingredients</span>
+                <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+              </div>
             </div>
           </a>`;
       })
@@ -309,12 +339,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const tilesHtml = visiblePcTiles
       .map((tile, idx) => {
         const isSage = idx % 3 === 1;
+        const img = imageSrc(TILE_IMAGES[tile]);
         return `
-          <a class="tile-card ${isSage ? "is-sage" : ""}" href="${urlForPcTile(tile)}">
-            <h3>${esc(tile)}</h3>
-            <div class="tile-foot">
-              <span class="tile-foot-text">View ingredients</span>
-              <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+          <a class="tile-card ${isSage ? "is-sage" : ""} ${img ? "has-media" : ""}" href="${urlForPcTile(tile)}">
+            ${img ? `<div class="tile-media"><img src="${img}" alt="${esc(tile)}" loading="lazy"></div>` : ""}
+            <div class="tile-body">
+              <h3>${esc(tile)}</h3>
+              <div class="tile-foot">
+                <span class="tile-foot-text">View ingredients</span>
+                <span class="circle-arrow ${idx === 0 ? "is-yellow" : ""}">&rarr;</span>
+              </div>
             </div>
           </a>`;
       })
