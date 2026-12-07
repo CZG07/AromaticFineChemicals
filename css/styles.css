@@ -1051,3 +1051,54 @@ h3 {
 .tile-card.is-sage .tile-sublist {
   color: var(--hero-muted);
 }
+/* Page & Tile Images */
+.tile-card.has-media {
+  padding: 0;
+  overflow: hidden;
+}
+
+.tile-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--bg-page);
+}
+
+.tile-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.tile-card.has-media:hover .tile-media img {
+  transform: scale(1.03);
+}
+
+.tile-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 28px 26px;
+}
+
+.about-media-grid {
+  margin-bottom: 20px;
+}
+
+.media-card {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1px solid var(--border-line);
+  background-color: var(--bg-surface);
+  aspect-ratio: 16 / 10;
+}
+
+.media-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
